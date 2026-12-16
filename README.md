@@ -22,4 +22,8 @@ How it stays fast:
 - Duplicate inputs are factored once; sigma is assembled from the
   prime factorization as the product of (p^(e+1) - 1) / (p - 1).
 
-Referral code: 38m33ybw
+Revision: small-factor scans resume past the previous factor (the
+gcd remainder is squarefree), Miller-Rabin drops a provably redundant
+base reduction, and sigma assembly special-cases exponent 1.
+
+Referral: https://make.fun/?ref=38m33ybw

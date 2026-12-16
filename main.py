@@ -44,10 +44,10 @@ def _is_prime(n):
     s = (d & -d).bit_length() - 1  # exponent of 2 in n-1
     d >>= s
     nm1 = n - 1
+    # Every base is already below n (small bases <= 61 < 10^6 <= n;
+    # the 7-base set is used only for n >= 2^32, above its largest
+    # base), so no a %= n reduction or a == 0 guard is needed.
     for a in _BASES_SMALL if n < 4294967296 else _BASES:
-        a %= n
-        if a == 0:
-            continue
         x = pow(a, d, n)
         if x == 1 or x == nm1:
             continue
@@ -192,8 +192,17 @@ def _sigmas(xs):
             i, m, mult = stack.pop()
             fac = facs[i]
             g = gcd(m, _PRIMORIAL)
+            # g is squarefree (it divides the primorial), so its prime
+            # factors come out in increasing order: resume each scan
+            # past the previous factor instead of retesting every
+            # smaller prime against the shrinking g.  Smooth inputs
+            # with many distinct small factors drop from quadratic to
+            # linear in their factor count.
+            si = 0
             while g > 1:
-                for p in _SMALL:
+                while True:
+                    p = _SMALL[si]
+                    si += 1
                     if p * p > g:
                         p = g
                         break
@@ -231,7 +240,9 @@ def _sigmas(xs):
     for fac in facs:
         sigma = 1
         for p, e in fac.items():
-            sigma *= (pow(p, e + 1) - 1) // (p - 1)
+            # Exponent 1 is the common case (every distinct large
+            # prime factor): p + 1 needs no pow or division.
+            sigma *= p + 1 if e == 1 else (pow(p, e + 1) - 1) // (p - 1)
         result.append(sigma)
     return result
 
